@@ -1,0 +1,1035 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lab Bentuk Akar">
+<meta name="theme-color" content="#0B1E2D">
+<title>Lab Maya — Operasi Aljabar Bentuk Akar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg-deep:#0B1E2D;
+  --bg-panel:#122A3C;
+  --bg-panel-2:#17344A;
+  --bg-panel-3:#1D3F58;
+  --accent-crystal:#2DD9B0;
+  --accent-crystal-dim:#1E8F72;
+  --accent-gold:#E8B94F;
+  --text-light:#EAF4F2;
+  --text-muted:#8EA9B8;
+  --success:#4ADE80;
+  --error:#FF6B6B;
+  --font-display:'Fraunces',serif;
+  --font-body:'Space Grotesk',sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+*{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+html,body{
+  margin:0; padding:0; width:100%;
+  height:calc(var(--vh,1vh) * 100);
+  overflow:hidden; background:var(--bg-deep); color:var(--text-light);
+  font-family:var(--font-body);
+  user-select:none; position:fixed; inset:0;
+}
+::selection{background:var(--accent-crystal); color:var(--bg-deep);}
+
+/* ---------- SPLASH SCREEN ---------- */
+#splash{
+  position:fixed; inset:0; z-index:100;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  background:
+    radial-gradient(ellipse at 20% 15%, rgba(45,217,176,0.16), transparent 55%),
+    radial-gradient(ellipse at 80% 85%, rgba(232,185,79,0.12), transparent 55%),
+    linear-gradient(180deg,#081420 0%, #0B1E2D 45%, #0A1926 100%);
+  transition:opacity .7s ease, visibility .7s ease;
+}
+#splash::before{
+  content:''; position:absolute; inset:0; opacity:.5; pointer-events:none;
+  background-image:
+    repeating-linear-gradient(115deg, rgba(255,255,255,0.02) 0 2px, transparent 2px 60px),
+    repeating-linear-gradient(25deg, rgba(255,255,255,0.015) 0 2px, transparent 2px 90px);
+}
+#splash.hide{opacity:0; visibility:hidden; pointer-events:none;}
+.crystal-wrap{position:relative; width:min(30vh,220px); height:min(30vh,220px); margin-bottom:18px;}
+.crystal-glow{
+  position:absolute; inset:-30%; border-radius:50%;
+  background:radial-gradient(circle, rgba(45,217,176,0.35), transparent 65%);
+  filter:blur(6px); animation:pulseGlow 2.6s ease-in-out infinite;
+}
+@keyframes pulseGlow{0%,100%{opacity:.5; transform:scale(.92);} 50%{opacity:1; transform:scale(1.05);}}
+.crystal-svg{position:relative; width:100%; height:100%; filter:drop-shadow(0 0 18px rgba(45,217,176,.55));}
+.splash-title{
+  font-family:var(--font-display); font-weight:600; font-size:clamp(22px,4vh,38px);
+  letter-spacing:.02em; text-align:center; margin:0 0 4px;
+  background:linear-gradient(180deg,#F3FBFA,var(--accent-crystal));
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.splash-sub{
+  font-family:var(--font-mono); font-size:clamp(10px,1.6vh,14px); color:var(--text-muted);
+  letter-spacing:.12em; text-transform:uppercase; margin-bottom:26px; text-align:center; padding:0 20px;
+}
+.loadbar-track{
+  width:min(70vw,340px); height:6px; border-radius:4px; background:rgba(255,255,255,0.08);
+  overflow:hidden; margin-bottom:10px; border:1px solid rgba(255,255,255,0.08);
+}
+.loadbar-fill{
+  height:100%; width:0%; border-radius:4px;
+  background:linear-gradient(90deg,var(--accent-crystal-dim),var(--accent-crystal),var(--accent-gold));
+  transition:width .18s linear;
+}
+.loadbar-label{font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-bottom:22px;}
+.btn-mulai{
+  font-family:var(--font-body); font-weight:600; font-size:clamp(14px,2vh,18px);
+  padding:13px 44px; border-radius:40px; border:1.5px solid var(--accent-crystal);
+  background:rgba(45,217,176,0.1); color:var(--accent-crystal); cursor:pointer;
+  letter-spacing:.04em; opacity:0; transform:translateY(8px); pointer-events:none;
+  transition:opacity .4s ease, transform .4s ease, background .2s ease, box-shadow .2s ease;
+}
+.btn-mulai.show{opacity:1; transform:translateY(0); pointer-events:auto;}
+.btn-mulai:hover{background:var(--accent-crystal); color:#062018; box-shadow:0 0 26px rgba(45,217,176,.55);}
+.btn-mulai:active{transform:scale(.96);}
+.splash-foot{position:absolute; bottom:18px; font-family:var(--font-mono); font-size:10px; color:rgba(142,169,184,.6); letter-spacing:.05em;}
+
+/* ---------- ORIENTATION OVERLAY ---------- */
+#orientOverlay{
+  position:fixed; inset:0; z-index:99; background:var(--bg-deep);
+  display:none; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px;
+}
+@media (max-width:900px) and (orientation:portrait){
+  #orientOverlay.active{display:flex;}
+}
+.rotate-icon{font-size:48px; animation:rotatePhone 1.6s ease-in-out infinite;}
+@keyframes rotatePhone{0%,100%{transform:rotate(0deg);} 50%{transform:rotate(90deg);}}
+#orientOverlay p{font-family:var(--font-body); color:var(--text-muted); margin-top:14px; max-width:280px; font-size:14px;}
+
+/* ---------- LAB SHELL 16:9 NO SCROLL ---------- */
+#labShell{
+  position:fixed; inset:0; display:none; align-items:center; justify-content:center;
+  background:#000; height:calc(var(--vh,1vh) * 100);
+}
+#labShell.active{display:flex;}
+#lab{
+  position:relative; width:100vw;
+  height:calc(100vw * 0.5625);
+  max-height:calc(var(--vh,1vh) * 100);
+  max-width:calc(var(--vh,1vh) * 177.78);
+  background:var(--bg-deep); display:flex; flex-direction:column; overflow:hidden;
+  box-shadow:0 0 60px rgba(0,0,0,.6);
+}
+
+/* pita "letterbox" pengisi saat rasio layar tidak pas 16:9 */
+#labShell::before, #labShell::after{ content:''; }
+.ios-tip{
+  position:fixed; left:50%; bottom:14px; transform:translateX(-50%); z-index:120;
+  background:rgba(18,42,60,0.96); border:1px solid var(--accent-gold); color:var(--text-light);
+  font-family:var(--font-body); font-size:12px; padding:10px 14px; border-radius:12px;
+  max-width:88vw; text-align:center; box-shadow:0 6px 20px rgba(0,0,0,.4); display:none; gap:8px; align-items:center;
+}
+.ios-tip.show{display:flex;}
+.ios-tip button{border:none; background:var(--accent-gold); color:#2b1c00; font-weight:700; border-radius:7px; padding:4px 10px; font-size:11px; cursor:pointer;}
+
+/* header */
+#labHeader{
+  display:flex; align-items:center; justify-content:space-between;
+  padding:0 clamp(10px,1.4vw,22px); height:9%; min-height:44px;
+  background:linear-gradient(180deg,var(--bg-panel-2),var(--bg-panel));
+  border-bottom:1px solid rgba(45,217,176,0.18); flex-shrink:0;
+}
+.brand{display:flex; align-items:center; gap:10px; overflow:hidden;}
+.brand svg{width:clamp(20px,2.6vw,30px); height:clamp(20px,2.6vw,30px); flex-shrink:0; filter:drop-shadow(0 0 6px rgba(45,217,176,.6));}
+.brand-text h1{
+  font-family:var(--font-display); font-weight:600; font-size:clamp(11px,1.5vw,19px); margin:0; color:var(--text-light); line-height:1.1;
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+.brand-text span{font-family:var(--font-mono); font-size:clamp(7px,.85vw,10px); color:var(--accent-gold); letter-spacing:.08em;}
+.head-actions{display:flex; align-items:center; gap:clamp(4px,.6vw,10px);}
+.icon-btn{
+  display:flex; align-items:center; justify-content:center; gap:6px;
+  width:clamp(28px,3.4vw,38px); height:clamp(28px,3.4vw,38px); border-radius:9px;
+  background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.09); color:var(--text-light);
+  cursor:pointer; font-size:clamp(12px,1.4vw,16px); transition:.15s;
+}
+.icon-btn:hover{background:rgba(45,217,176,0.18); border-color:var(--accent-crystal);}
+.icon-btn.wide{width:auto; padding:0 12px; font-family:var(--font-body); font-size:clamp(9px,1.05vw,12px); font-weight:600;}
+
+/* body: rail + content */
+#labBody{display:flex; flex:1; min-height:0;}
+#navRail{
+  width:clamp(66px,9.5vw,150px); flex-shrink:0; display:flex; flex-direction:column;
+  background:var(--bg-panel); border-right:1px solid rgba(45,217,176,0.14); padding:clamp(6px,1vh,14px) clamp(4px,.6vw,8px);
+  gap:4px;
+}
+.tab-btn{
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px;
+  padding:clamp(6px,1.1vh,12px) 2px; border-radius:10px; border:none; background:transparent; color:var(--text-muted);
+  cursor:pointer; font-family:var(--font-body); font-size:clamp(8px,.85vw,11px); font-weight:600; letter-spacing:.02em;
+  transition:.15s;
+}
+.tab-btn .ic{font-size:clamp(15px,1.8vw,20px);}
+.tab-btn:hover{background:rgba(255,255,255,0.05); color:var(--text-light);}
+.tab-btn.active{background:linear-gradient(135deg,rgba(45,217,176,0.22),rgba(45,217,176,0.06)); color:var(--accent-crystal); box-shadow:inset 0 0 0 1px rgba(45,217,176,0.4);}
+#navRail .spacer{flex:1;}
+.lock-btn{
+  display:flex; flex-direction:column; align-items:center; gap:3px; padding:clamp(6px,1vh,10px) 2px;
+  border-radius:10px; border:1px dashed rgba(232,185,79,0.4); background:rgba(232,185,79,0.06);
+  color:var(--accent-gold); cursor:pointer; font-family:var(--font-body); font-size:clamp(7px,.75vw,9.5px); font-weight:600;
+}
+.lock-btn .ic{font-size:clamp(13px,1.6vw,17px);}
+.lock-btn:hover{background:rgba(232,185,79,0.16);}
+
+#content{flex:1; min-width:0; position:relative; overflow:hidden;}
+.panel{
+  position:absolute; inset:0; padding:clamp(10px,1.6vh,22px) clamp(12px,1.8vw,26px);
+  overflow-y:auto; display:none; animation:fadeIn .35s ease;
+}
+.panel.active{display:block;}
+@keyframes fadeIn{from{opacity:0; transform:translateY(6px);} to{opacity:1; transform:translateY(0);}}
+.panel::-webkit-scrollbar{width:7px;}
+.panel::-webkit-scrollbar-thumb{background:rgba(45,217,176,0.35); border-radius:6px;}
+.panel::-webkit-scrollbar-track{background:transparent;}
+
+h2.panel-title{
+  font-family:var(--font-display); font-size:clamp(15px,1.9vw,24px); font-weight:600; margin:0 0 10px;
+  color:var(--text-light); display:flex; align-items:center; gap:10px;
+}
+h2.panel-title::before{content:''; width:5px; height:clamp(16px,1.9vw,24px); border-radius:3px; background:linear-gradient(180deg,var(--accent-crystal),var(--accent-gold)); display:inline-block;}
+.tp-box{
+  background:var(--bg-panel-2); border:1px solid rgba(45,217,176,0.16); border-radius:12px;
+  padding:clamp(8px,1.2vh,14px) clamp(10px,1.4vw,18px); margin-bottom:14px;
+}
+.tp-box h3{margin:0 0 6px; font-size:clamp(10px,1.05vw,13px); font-family:var(--font-mono); color:var(--accent-gold); letter-spacing:.08em; text-transform:uppercase;}
+.tp-box ul{margin:0; padding-left:18px; font-size:clamp(10.5px,1.15vw,14px); line-height:1.55; color:var(--text-light);}
+.tp-box li{margin-bottom:3px;}
+
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:clamp(8px,1.2vw,16px);}
+.card{background:var(--bg-panel-2); border:1px solid rgba(255,255,255,0.07); border-radius:12px; padding:clamp(8px,1.2vh,14px) clamp(10px,1.3vw,16px);}
+.card h4{margin:0 0 6px; font-size:clamp(10.5px,1.1vw,13.5px); color:var(--accent-crystal); font-family:var(--font-body);}
+.card p, .card li{font-size:clamp(10px,1.05vw,13px); line-height:1.55; color:var(--text-light); margin:0 0 4px;}
+.formula{
+  font-family:var(--font-mono); background:rgba(0,0,0,0.28); border:1px solid rgba(45,217,176,0.25);
+  border-radius:8px; padding:6px 10px; display:inline-block; color:var(--accent-crystal); font-size:clamp(10.5px,1.15vw,14px); margin:3px 0;
+}
+
+/* prosedur */
+.stepline{display:flex; gap:10px; margin-bottom:10px; align-items:flex-start;}
+.stepnum{
+  flex-shrink:0; width:clamp(20px,2.2vw,28px); height:clamp(20px,2.2vw,28px); border-radius:50%;
+  background:linear-gradient(135deg,var(--accent-crystal),var(--accent-crystal-dim)); color:#052018; font-family:var(--font-mono); font-weight:700;
+  display:flex; align-items:center; justify-content:center; font-size:clamp(10px,1.05vw,13px);
+}
+.stepbody h4{margin:0 0 2px; font-size:clamp(10.5px,1.1vw,13.5px); color:var(--text-light);}
+.stepbody p{margin:0; font-size:clamp(9.5px,1.02vw,12.5px); color:var(--text-muted); line-height:1.5;}
+.proc-col{margin-bottom:6px;}
+.proc-col h3{font-family:var(--font-mono); font-size:clamp(9.5px,1vw,12px); color:var(--accent-gold); letter-spacing:.06em; text-transform:uppercase; margin:0 0 8px;}
+
+/* simulasi */
+.sim-tabs{display:flex; gap:6px; margin-bottom:12px; flex-wrap:wrap;}
+.sim-tab{
+  padding:6px 14px; border-radius:20px; border:1px solid rgba(255,255,255,0.12); background:rgba(255,255,255,0.03);
+  color:var(--text-muted); font-family:var(--font-body); font-size:clamp(9.5px,1vw,12.5px); font-weight:600; cursor:pointer;
+}
+.sim-tab.active{background:var(--accent-crystal); color:#062018; border-color:var(--accent-crystal);}
+.sim-mode{display:none;}
+.sim-mode.active{display:block;}
+.input-row{display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:10px;}
+.input-row label{font-size:clamp(10px,1.05vw,13px); color:var(--text-muted); font-family:var(--font-body);}
+.nfield{
+  width:70px; padding:7px 9px; border-radius:8px; border:1px solid rgba(45,217,176,0.3); background:rgba(0,0,0,0.25);
+  color:var(--text-light); font-family:var(--font-mono); font-size:clamp(11px,1.1vw,14px); text-align:center;
+}
+select.nfield{width:auto; padding:7px 10px;}
+.btn-primary{
+  padding:8px 20px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--accent-crystal),var(--accent-crystal-dim));
+  color:#052018; font-weight:700; font-family:var(--font-body); font-size:clamp(10px,1.05vw,13px); cursor:pointer;
+}
+.btn-primary:hover{filter:brightness(1.1);}
+.result-box{
+  margin-top:10px; background:rgba(0,0,0,0.3); border:1px solid rgba(45,217,176,0.3); border-radius:12px;
+  padding:12px 16px; min-height:44px; font-family:var(--font-mono); font-size:clamp(10.5px,1.1vw,13.5px); line-height:1.7; color:var(--text-light);
+}
+.result-box .final{color:var(--accent-crystal); font-weight:700; font-size:1.1em;}
+.result-box .step{color:var(--text-muted); display:block; padding-left:14px; position:relative;}
+.result-box .step::before{content:'→'; position:absolute; left:0; color:var(--accent-gold);}
+
+/* LKPD */
+.lkpd-id{display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px;}
+.tfield{padding:8px 12px; border-radius:8px; border:1px solid rgba(45,217,176,0.3); background:rgba(0,0,0,0.25); color:var(--text-light); font-family:var(--font-body); font-size:clamp(10.5px,1.1vw,13px); flex:1; min-width:140px;}
+.soal-card{background:var(--bg-panel-2); border:1px solid rgba(255,255,255,0.08); border-radius:12px; padding:12px 16px; margin-bottom:10px;}
+.soal-card.correct{border-color:var(--success); background:rgba(74,222,128,0.08);}
+.soal-card.wrong{border-color:var(--error); background:rgba(255,107,107,0.08);}
+.soal-q{font-size:clamp(10.5px,1.1vw,13.5px); margin-bottom:8px; color:var(--text-light);}
+.soal-q b{color:var(--accent-gold);}
+.opt-row{display:flex; flex-wrap:wrap; gap:6px;}
+.opt-btn{
+  padding:7px 13px; border-radius:9px; border:1px solid rgba(255,255,255,0.14); background:rgba(0,0,0,0.2);
+  color:var(--text-light); font-family:var(--font-mono); font-size:clamp(10px,1.05vw,13px); cursor:pointer;
+}
+.opt-btn.selected{border-color:var(--accent-crystal); background:rgba(45,217,176,0.18); color:var(--accent-crystal);}
+.opt-btn:disabled{opacity:.6; cursor:default;}
+.opt-btn.right-answer{border-color:var(--success); background:rgba(74,222,128,0.2); color:var(--success);}
+.opt-btn.wrong-answer{border-color:var(--error); background:rgba(255,107,107,0.2); color:var(--error);}
+.score-banner{
+  display:flex; align-items:center; justify-content:space-between; background:linear-gradient(135deg,rgba(45,217,176,0.15),rgba(232,185,79,0.08));
+  border:1px solid var(--accent-crystal); border-radius:12px; padding:14px 18px; margin-top:12px;
+}
+.score-banner .num{font-family:var(--font-display); font-size:clamp(20px,2.6vw,32px); color:var(--accent-crystal); font-weight:700;}
+
+/* pengembang */
+.dev-wrap{display:flex; gap:16px; flex-wrap:wrap; align-items:flex-start;}
+.dev-card{background:var(--bg-panel-2); border:1px solid rgba(255,255,255,0.08); border-radius:14px; padding:16px 20px; flex:1; min-width:220px;}
+.dev-card h3{margin:0 0 10px; font-family:var(--font-display); font-size:clamp(13px,1.4vw,17px); color:var(--accent-crystal);}
+.dev-row{display:flex; justify-content:space-between; font-size:clamp(10px,1.05vw,13px); padding:4px 0; border-bottom:1px dashed rgba(255,255,255,0.08);}
+.dev-row span:first-child{color:var(--text-muted);}
+.dev-row span:last-child{color:var(--text-light); text-align:right;}
+
+/* modal password */
+#pwModal{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center; background:rgba(4,10,15,0.72); backdrop-filter:blur(3px);}
+#pwModal.show{display:flex;}
+.modal-box{background:var(--bg-panel-2); border:1px solid var(--accent-gold); border-radius:16px; padding:24px 28px; width:min(84%,320px); text-align:center;}
+.modal-box h3{margin:0 0 6px; font-family:var(--font-display); color:var(--accent-gold); font-size:18px;}
+.modal-box p{margin:0 0 14px; font-size:12px; color:var(--text-muted);}
+.modal-box input{width:100%; padding:10px 12px; border-radius:9px; border:1px solid rgba(232,185,79,0.4); background:rgba(0,0,0,0.3); color:var(--text-light); font-family:var(--font-mono); font-size:14px; text-align:center; margin-bottom:10px;}
+.modal-actions{display:flex; gap:8px; justify-content:center;}
+.btn-ghost{padding:9px 16px; border-radius:9px; border:1px solid rgba(255,255,255,0.15); background:transparent; color:var(--text-muted); font-family:var(--font-body); font-size:12px; cursor:pointer;}
+.btn-gold{padding:9px 16px; border-radius:9px; border:none; background:var(--accent-gold); color:#2b1c00; font-weight:700; font-family:var(--font-body); font-size:12px; cursor:pointer;}
+.pw-err{color:var(--error); font-size:11px; min-height:14px; margin:-4px 0 8px;}
+
+.guru-table{width:100%; border-collapse:collapse; font-size:clamp(10px,1vw,12.5px); font-family:var(--font-mono);}
+.guru-table th{text-align:left; color:var(--accent-gold); border-bottom:1px solid rgba(232,185,79,0.3); padding:6px 8px;}
+.guru-table td{padding:6px 8px; border-bottom:1px dashed rgba(255,255,255,0.08); color:var(--text-light);}
+.empty-note{color:var(--text-muted); font-size:12px; padding:14px 0;}
+
+@media (max-width:640px){
+  .grid2{grid-template-columns:1fr;}
+  #navRail{width:60px;}
+  .tab-btn span.lbl{display:none;}
+  .lock-btn span.lbl{display:none;}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ SPLASH SCREEN ============ -->
+<div id="splash">
+  <div class="crystal-wrap">
+    <div class="crystal-glow"></div>
+    <svg class="crystal-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="gradA" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#8FF3D8"/>
+          <stop offset="55%" stop-color="#2DD9B0"/>
+          <stop offset="100%" stop-color="#137A5F"/>
+        </linearGradient>
+      </defs>
+      <path d="M50 6 L70 30 L64 55 L50 94 L36 55 L30 30 Z" fill="url(#gradA)" opacity="0.92"/>
+      <path d="M50 6 L36 30 L30 30 Z" fill="#B9FCE9" opacity=".6"/>
+      <path d="M50 6 L64 30 L70 30 Z" fill="#0E5A46" opacity=".5"/>
+      <path d="M36 30 L64 30 L64 55 L50 94 L36 55 Z" fill="none" stroke="#E8F9F3" stroke-width="0.6" opacity=".5"/>
+      <text x="50" y="46" font-family="JetBrains Mono, monospace" font-size="20" fill="#052018" text-anchor="middle" font-weight="700">√</text>
+    </svg>
+  </div>
+  <h1 class="splash-title">Lab Maya Bentuk Akar</h1>
+  <div class="splash-sub">Operasi Aljabar Bentuk Akar · Matematika Kelas X Fase E</div>
+  <div class="loadbar-track"><div class="loadbar-fill" id="loadFill"></div></div>
+  <div class="loadbar-label" id="loadLabel">Memuat kristal akar… 0%</div>
+  <button class="btn-mulai" id="btnMulai">MULAI</button>
+  <div class="splash-foot">Sumber: Matematika SMA/MA Kelas X — Erlangga · CP BSKAP No. 046/H/KR/2025</div>
+</div>
+
+<!-- ============ ORIENTATION OVERLAY ============ -->
+<div id="orientOverlay">
+  <div class="rotate-icon">📱</div>
+  <p>Putar perangkat Anda ke posisi <b>landscape (mendatar)</b> agar lab dapat ditampilkan penuh layar 16:9.</p>
+</div>
+
+<!-- TIP KHUSUS IPHONE: Safari iOS tidak mendukung Fullscreen API untuk halaman web biasa -->
+<div class="ios-tip" id="iosTip">
+  <span>📲 Untuk layar penuh sempurna tanpa bilah alamat: ketuk <b>Bagikan</b> → <b>Tambah ke Layar Utama</b>, lalu buka lab dari ikon tersebut.</span>
+  <button id="iosTipClose">OK</button>
+</div>
+
+<!-- ============ LAB SHELL ============ -->
+<div id="labShell">
+<div id="lab">
+
+  <div id="labHeader">
+    <div class="brand">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg"><path d="M50 6 L70 30 L64 55 L50 94 L36 55 L30 30 Z" fill="#2DD9B0"/><text x="50" y="46" font-family="JetBrains Mono" font-size="22" fill="#052018" text-anchor="middle" font-weight="700">√</text></svg>
+      <div class="brand-text">
+        <h1>Operasi Aljabar Bentuk Akar</h1>
+        <span>KELAS X · FASE E · CP BSKAP 046/H/KR/2025</span>
+      </div>
+    </div>
+    <div class="head-actions">
+      <button class="icon-btn" id="btnSound" title="Suara">🔊</button>
+      <button class="icon-btn wide" id="btnReset">↺ Reset</button>
+      <button class="icon-btn" id="btnFull" title="Layar Penuh">⛶</button>
+    </div>
+  </div>
+
+  <div id="labBody">
+    <div id="navRail">
+      <button class="tab-btn active" data-tab="materi"><span class="ic">📘</span><span class="lbl">Materi</span></button>
+      <button class="tab-btn" data-tab="prosedur"><span class="ic">🧭</span><span class="lbl">Prosedur</span></button>
+      <button class="tab-btn" data-tab="simulasi"><span class="ic">🧪</span><span class="lbl">Simulasi</span></button>
+      <button class="tab-btn" data-tab="lkpd"><span class="ic">📝</span><span class="lbl">LKPD</span></button>
+      <button class="tab-btn" data-tab="pengembang"><span class="ic">👤</span><span class="lbl">Pengembang</span></button>
+      <div class="spacer"></div>
+      <button class="lock-btn" id="btnGuru"><span class="ic">🔒</span><span class="lbl">Hasil LKPD (Guru)</span></button>
+    </div>
+
+    <div id="content">
+
+      <!-- MATERI -->
+      <section class="panel active" id="panel-materi">
+        <h2 class="panel-title">Materi: Operasi Aljabar Bentuk Akar</h2>
+        <div class="tp-box">
+          <h3>Tujuan Pembelajaran</h3>
+          <ul>
+            <li>Peserta didik dapat menjelaskan konsep dan sifat-sifat bentuk akar (bilangan irasional).</li>
+            <li>Peserta didik dapat menyederhanakan bentuk akar ke bentuk yang paling sederhana.</li>
+            <li>Peserta didik dapat melakukan operasi penjumlahan, pengurangan, perkalian, dan pembagian bentuk akar.</li>
+            <li>Peserta didik dapat merasionalkan bentuk akar pada penyebut suatu pecahan.</li>
+            <li>Peserta didik dapat menyelesaikan masalah kontekstual yang melibatkan operasi aljabar bentuk akar.</li>
+          </ul>
+        </div>
+        <div class="grid2">
+          <div class="card">
+            <h4>1. Pengertian Bentuk Akar</h4>
+            <p>Bentuk akar adalah akar dari suatu bilangan yang hasilnya bukan bilangan rasional (bilangan irasional), misalnya √2, √3, √5. Berbeda dengan √4 = 2 yang merupakan bilangan rasional.</p>
+          </div>
+          <div class="card">
+            <h4>2. Sifat-Sifat Bentuk Akar</h4>
+            <p><span class="formula">√a × √b = √(a·b)</span></p>
+            <p><span class="formula">√a ÷ √b = √(a/b)</span></p>
+            <p><span class="formula">(√a)² = a</span>, untuk a ≥ 0</p>
+          </div>
+          <div class="card">
+            <h4>3. Menyederhanakan Bentuk Akar</h4>
+            <p>Mencari faktor kuadrat terbesar dari bilangan di dalam akar.</p>
+            <p><span class="formula">√(a²·b) = a√b</span></p>
+            <p>Contoh: √72 = √(36·2) = 6√2</p>
+          </div>
+          <div class="card">
+            <h4>4. Penjumlahan &amp; Pengurangan</h4>
+            <p>Hanya akar sejenis (radikan sama setelah disederhanakan) yang dapat dijumlah/dikurangkan.</p>
+            <p><span class="formula">p√c ± q√c = (p±q)√c</span></p>
+          </div>
+          <div class="card">
+            <h4>5. Perkalian &amp; Pembagian</h4>
+            <p>Kalikan/bagi koefisien dengan koefisien, dan radikan dengan radikan, lalu sederhanakan hasilnya.</p>
+            <p><span class="formula">p√a × q√b = pq·√(ab)</span></p>
+          </div>
+          <div class="card">
+            <h4>6. Merasionalkan Penyebut</h4>
+            <p>Mengubah bentuk pecahan agar penyebutnya tidak memuat bentuk akar, dengan mengalikan sekawan.</p>
+            <p><span class="formula">a/√b = (a√b)/b</span></p>
+            <p><span class="formula">a/(√b±√c) → kalikan (√b∓√c)</span></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROSEDUR -->
+      <section class="panel" id="panel-prosedur">
+        <h2 class="panel-title">Prosedur Penyelesaian</h2>
+        <div class="grid2">
+          <div>
+            <div class="proc-col"><h3>Menyederhanakan Bentuk Akar</h3></div>
+            <div class="stepline"><div class="stepnum">1</div><div class="stepbody"><h4>Faktorkan bilangan dalam akar</h4><p>Cari faktor terbesar yang berbentuk bilangan kuadrat sempurna (4, 9, 16, 25, 36, ...).</p></div></div>
+            <div class="stepline"><div class="stepnum">2</div><div class="stepbody"><h4>Pisahkan menjadi dua akar</h4><p>√(a²·b) = √a² × √b</p></div></div>
+            <div class="stepline"><div class="stepnum">3</div><div class="stepbody"><h4>Tarik akar kuadrat sempurna</h4><p>√a² = a, sehingga hasil akhir menjadi a√b.</p></div></div>
+          </div>
+          <div>
+            <div class="proc-col"><h3>Penjumlahan / Pengurangan</h3></div>
+            <div class="stepline"><div class="stepnum">1</div><div class="stepbody"><h4>Sederhanakan setiap suku</h4><p>Ubah setiap bentuk akar ke bentuk paling sederhana terlebih dahulu.</p></div></div>
+            <div class="stepline"><div class="stepnum">2</div><div class="stepbody"><h4>Periksa kesejenisan</h4><p>Pastikan radikan (angka di dalam akar) sama persis.</p></div></div>
+            <div class="stepline"><div class="stepnum">3</div><div class="stepbody"><h4>Operasikan koefisien</h4><p>Jumlahkan/kurangkan koefisien di depan akar yang sejenis.</p></div></div>
+          </div>
+          <div>
+            <div class="proc-col"><h3>Perkalian / Pembagian</h3></div>
+            <div class="stepline"><div class="stepnum">1</div><div class="stepbody"><h4>Kalikan/bagi koefisien</h4><p>Operasikan angka di luar akar terlebih dahulu.</p></div></div>
+            <div class="stepline"><div class="stepnum">2</div><div class="stepbody"><h4>Kalikan/bagi radikan</h4><p>Gunakan sifat √a×√b=√(ab) atau √a÷√b=√(a/b).</p></div></div>
+            <div class="stepline"><div class="stepnum">3</div><div class="stepbody"><h4>Sederhanakan hasil akhir</h4><p>Cek apakah radikan hasil masih bisa disederhanakan.</p></div></div>
+          </div>
+          <div>
+            <div class="proc-col"><h3>Merasionalkan Penyebut</h3></div>
+            <div class="stepline"><div class="stepnum">1</div><div class="stepbody"><h4>Kenali bentuk penyebut</h4><p>Tunggal (√b) atau berbentuk jumlah/selisih (b±√c).</p></div></div>
+            <div class="stepline"><div class="stepnum">2</div><div class="stepbody"><h4>Kalikan dengan sekawan</h4><p>Kalikan pembilang &amp; penyebut dengan √b atau bentuk sekawannya.</p></div></div>
+            <div class="stepline"><div class="stepnum">3</div><div class="stepbody"><h4>Sederhanakan hasil</h4><p>Selesaikan perkalian dan sederhanakan pecahan akhir.</p></div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SIMULASI -->
+      <section class="panel" id="panel-simulasi">
+        <h2 class="panel-title">Simulasi Interaktif</h2>
+        <div class="sim-tabs">
+          <button class="sim-tab active" data-sim="sederhana">Sederhanakan Akar</button>
+          <button class="sim-tab" data-sim="operasi">Operasi Dua Suku</button>
+          <button class="sim-tab" data-sim="rasional">Rasionalisasi Penyebut</button>
+        </div>
+
+        <div class="sim-mode active" id="sim-sederhana">
+          <div class="input-row">
+            <label>√</label><input type="number" min="0" class="nfield" id="s1_n" value="72">
+            <button class="btn-primary" onclick="hitungSederhana()">Sederhanakan</button>
+          </div>
+          <div class="result-box" id="s1_out">Masukkan angka lalu klik “Sederhanakan” untuk melihat langkah penyelesaian.</div>
+        </div>
+
+        <div class="sim-mode" id="sim-operasi">
+          <div class="input-row">
+            <input type="number" class="nfield" id="o_c1" value="3"><label>√</label><input type="number" min="0" class="nfield" id="o_n1" value="8">
+            <select class="nfield" id="o_op">
+              <option value="+">+</option><option value="-">−</option><option value="×">×</option><option value="÷">÷</option>
+            </select>
+            <input type="number" class="nfield" id="o_c2" value="2"><label>√</label><input type="number" min="0" class="nfield" id="o_n2" value="2">
+            <button class="btn-primary" onclick="hitungOperasi()">Hitung</button>
+          </div>
+          <div class="result-box" id="o_out">Atur koefisien &amp; radikan dua suku, pilih operasi, lalu klik “Hitung”.</div>
+        </div>
+
+        <div class="sim-mode" id="sim-rasional">
+          <div class="input-row">
+            <label>Bentuk:</label>
+            <input type="number" class="nfield" id="r_a" value="4"> <span>/ √</span>
+            <input type="number" min="1" class="nfield" id="r_b" value="2">
+            <button class="btn-primary" onclick="hitungRasional()">Rasionalkan</button>
+          </div>
+          <div class="result-box" id="r_out">Masukkan pecahan a/√b lalu klik “Rasionalkan”.</div>
+        </div>
+      </section>
+
+      <!-- LKPD -->
+      <section class="panel" id="panel-lkpd">
+        <h2 class="panel-title">LKPD — Lembar Kerja Peserta Didik</h2>
+        <div class="lkpd-id">
+          <input class="tfield" id="lkpdNama" placeholder="Nama Peserta Didik">
+          <input class="tfield" id="lkpdKelas" placeholder="Kelas">
+        </div>
+        <div id="soalWrap"></div>
+        <button class="btn-primary" id="btnSubmitLkpd" style="margin-top:6px;">Kumpulkan Jawaban</button>
+        <div class="score-banner" id="scoreBanner" style="display:none;">
+          <div>Skor Akhir</div>
+          <div class="num" id="scoreNum">0</div>
+        </div>
+      </section>
+
+      <!-- PENGEMBANG -->
+      <section class="panel" id="panel-pengembang">
+        <h2 class="panel-title">Pengembang</h2>
+        <div class="dev-wrap">
+          <div class="dev-card">
+            <h3>Informasi Pengembang</h3>
+            <div class="dev-row"><span>Nama</span><span>Susilawati Firman, S.Pd.</span></div>
+            <div class="dev-row"><span>Instansi</span><span>SMA Negeri 4 Kota Ternate</span></div>
+            <div class="dev-row"><span>Mata Pelajaran</span><span>Matematika</span></div>
+            <div class="dev-row"><span>Jenjang / Fase</span><span>Kelas X / Fase E</span></div>
+          </div>
+          <div class="dev-card">
+            <h3>Rujukan Lab Maya</h3>
+            <div class="dev-row"><span>Buku Sumber</span><span>Matematika SMA/MA Kelas X — Erlangga</span></div>
+            <div class="dev-row"><span>Dasar CP</span><span>SK BSKAP No. 046/H/KR/2025</span></div>
+            <div class="dev-row"><span>Materi</span><span>Operasi Aljabar Bentuk Akar</span></div>
+            <div class="dev-row"><span>Versi</span><span>1.0 — 2026</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- HASIL LKPD (GURU) -->
+      <section class="panel" id="panel-guru">
+        <h2 class="panel-title">Hasil Kerja LKPD (Khusus Guru)</h2>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; gap:10px;">
+          <span style="color:var(--text-muted); font-size:12px;" id="guruNote">Memuat status…</span>
+          <div style="display:flex; gap:8px;">
+            <button class="icon-btn wide" id="btnRefreshHasil">↻ Perbarui</button>
+            <button class="icon-btn wide" id="btnHapusHasil">🗑 Hapus Semua Data</button>
+          </div>
+        </div>
+        <div style="overflow:auto; max-height:70%;">
+          <table class="guru-table" id="guruTable">
+            <thead><tr><th>Nama</th><th>Kelas</th><th>Skor</th><th>Waktu</th></tr></thead>
+            <tbody id="guruBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- PASSWORD MODAL -->
+<div id="pwModal">
+  <div class="modal-box">
+    <h3>🔒 Akses Guru</h3>
+    <p>Masukkan kata sandi untuk membuka Hasil Kerja LKPD.</p>
+    <input type="password" id="pwInput" placeholder="Kata sandi">
+    <div class="pw-err" id="pwErr"></div>
+    <div class="modal-actions">
+      <button class="btn-ghost" id="pwCancel">Batal</button>
+      <button class="btn-gold" id="pwOk">Buka</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===================== KONFIGURASI ONLINE ===================== */
+// 1) Deploy Code.gs sebagai Web App (lihat panduan deployment).
+// 2) Tempel URL Web App hasil deploy (diakhiri /exec) di bawah ini.
+// 3) Jika dibiarkan kosong, lab tetap berjalan dalam mode lokal (localStorage)
+//    di perangkat masing-masing (hasil TIDAK bisa dilihat lintas perangkat).
+const CONFIG = {
+  API_URL: 'https://script.google.com/macros/s/AKfycbxwcsn5glWySj46opeq14pqrqJWEmVZelS_ML8SV_qgnFP5HnmKTYVOrNewZRyahRu7tg/exec',              // contoh: 'https://script.google.com/macros/s/AKfycbx.../exec'
+  TEACHER_KEY_DEFAULT: 'Virtual1'
+};
+function apiConfigured(){ return CONFIG.API_URL && CONFIG.API_URL.trim().length > 10; }
+
+/* ===================== VIEWPORT DINAMIS (Android & iPhone) ===================== */
+function setVH(){
+  const vh = (window.visualViewport ? window.visualViewport.height : window.innerHeight) * 0.01;
+  document.documentElement.style.setProperty('--vh', vh + 'px');
+}
+setVH();
+window.addEventListener('resize', setVH);
+window.addEventListener('orientationchange', ()=>setTimeout(setVH,250));
+if(window.visualViewport) window.visualViewport.addEventListener('resize', setVH);
+
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+
+/* ===================== AUDIO ===================== */
+let audioCtx = null, soundOn = true;
+function ctx(){ if(!audioCtx){ audioCtx = new (window.AudioContext||window.webkitAudioContext)(); } return audioCtx; }
+function beep(freq=440, dur=0.12, type='sine', vol=0.18, delay=0){
+  if(!soundOn) return;
+  try{
+    const c = ctx(); const t0 = c.currentTime + delay;
+    const osc = c.createOscillator(); const gain = c.createGain();
+    osc.type = type; osc.frequency.setValueAtTime(freq, t0);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0+0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, t0+dur);
+    osc.connect(gain); gain.connect(c.destination);
+    osc.start(t0); osc.stop(t0+dur+0.02);
+  }catch(e){}
+}
+function sfxClick(){ beep(520,0.09,'triangle',0.15); }
+function sfxStart(){ beep(392,0.12,'sine',0.18); beep(587,0.16,'sine',0.16,0.1); beep(784,0.22,'sine',0.16,0.2); }
+function sfxCorrect(){ beep(659,0.1,'sine',0.2); beep(880,0.18,'sine',0.2,0.09); }
+function sfxWrong(){ beep(220,0.22,'sawtooth',0.15); }
+function sfxTab(){ beep(700,0.06,'sine',0.1); }
+function sfxReset(){ beep(300,0.1,'triangle',0.15); beep(200,0.12,'triangle',0.12,0.08); }
+
+/* ===================== SPLASH ===================== */
+const loadFill = document.getElementById('loadFill');
+const loadLabel = document.getElementById('loadLabel');
+const btnMulai = document.getElementById('btnMulai');
+let pct = 0;
+const loadTimer = setInterval(()=>{
+  pct += Math.random()*14 + 6;
+  if(pct >= 100){ pct = 100; clearInterval(loadTimer); btnMulai.classList.add('show'); loadLabel.textContent = 'Siap dimulai — 100%'; }
+  else { loadLabel.textContent = 'Memuat kristal akar… ' + Math.floor(pct) + '%'; }
+  loadFill.style.width = pct + '%';
+}, 220);
+
+function requestFS(el){
+  const e = el || document.documentElement;
+  if(isIOS){
+    // Safari iOS tidak mendukung Fullscreen API untuk elemen halaman biasa.
+    // Tampilkan tip "Tambah ke Layar Utama" jika belum berjalan sebagai app standalone.
+    if(!isStandalone && !localStorage.getItem('iosTipDismissed')){
+      document.getElementById('iosTip').classList.add('show');
+    }
+    return;
+  }
+  const rq = e.requestFullscreen || e.webkitRequestFullscreen || e.msRequestFullscreen;
+  if(rq){ try{ rq.call(e); }catch(err){} }
+  if(screen.orientation && screen.orientation.lock){
+    screen.orientation.lock('landscape').catch(()=>{});
+  }
+}
+document.getElementById('iosTipClose').addEventListener('click', ()=>{
+  document.getElementById('iosTip').classList.remove('show');
+  localStorage.setItem('iosTipDismissed','1');
+});
+
+btnMulai.addEventListener('click', ()=>{
+  if(!btnMulai.classList.contains('show')) return;
+  sfxStart();
+  requestFS();
+  document.getElementById('splash').classList.add('hide');
+  setTimeout(()=>{
+    document.getElementById('labShell').classList.add('active');
+    checkOrientation();
+    buildSoal();
+  }, 350);
+});
+
+function checkOrientation(){
+  const overlay = document.getElementById('orientOverlay');
+  const isPortrait = window.matchMedia('(orientation: portrait)').matches;
+  const isNarrow = window.innerWidth <= 900;
+  if(isPortrait && isNarrow){ overlay.classList.add('active'); } else { overlay.classList.remove('active'); }
+}
+window.addEventListener('resize', checkOrientation);
+window.addEventListener('orientationchange', ()=>setTimeout(checkOrientation,200));
+
+/* ===================== TABS ===================== */
+document.querySelectorAll('.tab-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    sfxTab();
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-'+btn.dataset.tab).classList.add('active');
+  });
+});
+
+document.querySelectorAll('.sim-tab').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    sfxClick();
+    document.querySelectorAll('.sim-tab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.sim-mode').forEach(p=>p.classList.remove('active'));
+    document.getElementById('sim-'+btn.dataset.sim).classList.add('active');
+  });
+});
+
+document.getElementById('btnSound').addEventListener('click', function(){
+  soundOn = !soundOn;
+  this.textContent = soundOn ? '🔊' : '🔇';
+  if(soundOn) sfxClick();
+});
+
+document.getElementById('btnFull').addEventListener('click', ()=>{ sfxClick(); requestFS(); });
+
+document.getElementById('btnReset').addEventListener('click', ()=>{
+  sfxReset();
+  const active = document.querySelector('.tab-btn.active').dataset.tab;
+  if(active==='simulasi'){
+    document.getElementById('s1_out').textContent = 'Masukkan angka lalu klik “Sederhanakan” untuk melihat langkah penyelesaian.';
+    document.getElementById('o_out').textContent = 'Atur koefisien & radikan dua suku, pilih operasi, lalu klik “Hitung”.';
+    document.getElementById('r_out').textContent = 'Masukkan pecahan a/√b lalu klik “Rasionalkan”.';
+  } else if(active==='lkpd'){
+    buildSoal();
+    document.getElementById('lkpdNama').value='';
+    document.getElementById('lkpdKelas').value='';
+    document.getElementById('scoreBanner').style.display='none';
+  }
+});
+
+/* ===================== MATH HELPERS ===================== */
+function simplifyRadical(n){
+  n = Math.abs(Math.round(n));
+  if(n===0) return {outside:0, inside:0};
+  let outside=1, inside=n;
+  for(let i=Math.floor(Math.sqrt(n)); i>=2; i--){
+    if(n % (i*i) === 0){ outside=i; inside=n/(i*i); break; }
+  }
+  return {outside, inside};
+}
+function fmtRadical(coef, inside){
+  coef = Math.round(coef*1000)/1000;
+  if(inside===1) return coef.toString();
+  if(inside===0) return '0';
+  if(coef===1) return '√'+inside;
+  if(coef===-1) return '-√'+inside;
+  return coef+'√'+inside;
+}
+
+function hitungSederhana(){
+  const n = parseInt(document.getElementById('s1_n').value);
+  const out = document.getElementById('s1_out');
+  if(isNaN(n) || n<0){ out.innerHTML = '<span class="step">Masukkan bilangan bulat non-negatif.</span>'; sfxWrong(); return; }
+  const {outside, inside} = simplifyRadical(n);
+  let html = '';
+  html += '<span class="step">Cari faktor kuadrat sempurna terbesar dari '+n+'</span>';
+  if(outside===1){
+    html += '<span class="step">Tidak ada faktor kuadrat sempurna selain 1 → bentuk sudah paling sederhana</span>';
+  } else {
+    html += '<span class="step">'+n+' = '+(outside*outside)+' × '+inside+'</span>';
+    html += '<span class="step">√'+n+' = √'+(outside*outside)+' × √'+inside+' = '+outside+' × √'+inside+'</span>';
+  }
+  html += '<div class="final">√'+n+' = '+fmtRadical(outside, inside)+'</div>';
+  out.innerHTML = html;
+  sfxCorrect();
+}
+
+function hitungOperasi(){
+  const c1=parseFloat(document.getElementById('o_c1').value), n1=parseInt(document.getElementById('o_n1').value);
+  const c2=parseFloat(document.getElementById('o_c2').value), n2=parseInt(document.getElementById('o_n2').value);
+  const op=document.getElementById('o_op').value;
+  const out=document.getElementById('o_out');
+  if([c1,n1,c2,n2].some(v=>isNaN(v)) || n1<0 || n2<0){ out.innerHTML='<span class="step">Periksa kembali nilai yang dimasukkan.</span>'; sfxWrong(); return; }
+  let html='';
+  const s1 = simplifyRadical(n1), s2 = simplifyRadical(n2);
+  const rc1 = c1*s1.outside, rc2 = c2*s2.outside;
+  html += '<span class="step">Suku 1: '+fmtRadical(c1,n1)+' = '+fmtRadical(rc1, s1.inside)+'</span>';
+  html += '<span class="step">Suku 2: '+fmtRadical(c2,n2)+' = '+fmtRadical(rc2, s2.inside)+'</span>';
+
+  if(op==='+' || op==='-'){
+    if(s1.inside === s2.inside){
+      const rc = op==='+' ? rc1+rc2 : rc1-rc2;
+      html += '<span class="step">Akar sejenis (radikan sama = '+s1.inside+'), operasikan koefisien: '+rc1+' '+op+' '+rc2+' = '+rc+'</span>';
+      html += '<div class="final">Hasil = '+fmtRadical(rc, s1.inside)+'</div>';
+    } else {
+      html += '<span class="step">Radikan berbeda ('+s1.inside+' ≠ '+s2.inside+') → bukan akar sejenis, tidak bisa disederhanakan lebih lanjut.</span>';
+      html += '<div class="final">Hasil = '+fmtRadical(rc1,s1.inside)+' '+op+' '+fmtRadical(rc2,s2.inside)+'</div>';
+    }
+  } else if(op==='×'){
+    const koef = c1*c2, radikan = n1*n2;
+    html += '<span class="step">Kalikan koefisien: '+c1+' × '+c2+' = '+koef+'</span>';
+    html += '<span class="step">Kalikan radikan: √'+n1+' × √'+n2+' = √'+radikan+'</span>';
+    const sf = simplifyRadical(radikan);
+    html += '<div class="final">Hasil = '+fmtRadical(koef*sf.outside, sf.inside)+'</div>';
+  } else if(op==='÷'){
+    if(n2===0 || c2===0){ html+='<span class="step">Pembagi tidak boleh nol.</span>'; out.innerHTML=html; sfxWrong(); return; }
+    const koef = c1/c2;
+    html += '<span class="step">Bagi koefisien: '+c1+' ÷ '+c2+' = '+(Math.round(koef*1000)/1000)+'</span>';
+    if(n1 % n2 === 0){
+      const radikan = n1/n2;
+      html += '<span class="step">Bagi radikan: √'+n1+' ÷ √'+n2+' = √'+radikan+'</span>';
+      const sf = simplifyRadical(radikan);
+      html += '<div class="final">Hasil = '+fmtRadical(koef*sf.outside, sf.inside)+'</div>';
+    } else {
+      html += '<span class="step">√'+n1+' ÷ √'+n2+' = √('+n1+'/'+n2+') — rasionalkan penyebut dengan mengalikan √'+n2+'</span>';
+      const rasKoef = koef*n2, rasRadikan = n1*n2;
+      const sf = simplifyRadical(rasRadikan);
+      html += '<span class="step">= ('+(Math.round(koef*1000)/1000)+'×√'+n1+'×√'+n2+') / '+n2+' = √'+rasRadikan+' × '+(Math.round(koef/n2*1000)/1000)+' ... disederhanakan</span>';
+      html += '<div class="final">Hasil ≈ '+ (Math.round((c1*Math.sqrt(n1))/(c2*Math.sqrt(n2))*1000)/1000) +'</div>';
+    }
+  }
+  out.innerHTML = html;
+  sfxCorrect();
+}
+
+function hitungRasional(){
+  const a=parseFloat(document.getElementById('r_a').value), b=parseInt(document.getElementById('r_b').value);
+  const out=document.getElementById('r_out');
+  if(isNaN(a)||isNaN(b)||b<=0){ out.innerHTML='<span class="step">Masukkan a dan b (b &gt; 0) dengan benar.</span>'; sfxWrong(); return; }
+  let html='';
+  html += '<span class="step">Bentuk awal: '+a+' / √'+b+'</span>';
+  html += '<span class="step">Kalikan pembilang dan penyebut dengan √'+b+'</span>';
+  html += '<span class="step">= ('+a+'×√'+b+') / (√'+b+'×√'+b+') = ('+a+'√'+b+') / '+b+'</span>';
+  const g = gcdInt(Math.abs(a), b);
+  let coefFinal = a, denomFinal = b;
+  if(g>1){ coefFinal = a/g; denomFinal = b/g; html += '<span class="step">Sederhanakan pecahan: bagi dengan FPB('+a+', '+b+') = '+g+'</span>'; }
+  const sf = simplifyRadical(denomFinal===b? b : b);
+  if(denomFinal===1){
+    html += '<div class="final">Hasil = '+coefFinal+'√'+b+'</div>';
+  } else {
+    html += '<div class="final">Hasil = ('+coefFinal+'√'+b+') / '+denomFinal+'</div>';
+  }
+  out.innerHTML = html;
+  sfxCorrect();
+}
+function gcdInt(a,b){ a=Math.round(a); b=Math.round(b); while(b){ [a,b]=[b,a%b]; } return a||1; }
+
+/* ===================== LKPD ===================== */
+const SOAL = [
+  { q:'Bentuk paling sederhana dari <b>√72</b> adalah…', opts:['6√2','8√9','2√18','72'], correct:0 },
+  { q:'Hasil dari <b>3√5 + 7√5</b> adalah…', opts:['10√5','10√10','21√5','4√5'], correct:0 },
+  { q:'Hasil dari <b>√3 × √12</b> adalah…', opts:['6','15','2√3','4√3'], correct:0 },
+  { q:'Bentuk rasional (tanpa akar di penyebut) dari <b>4/√2</b> adalah…', opts:['2√2','4√2','√2','2'], correct:0 },
+  { q:'Bentuk sederhana dari <b>√48 − √12</b> adalah…', opts:['2√3','4√3','6√3','√36'], correct:1 }
+];
+let lkpdState = [];
+
+function buildSoal(){
+  lkpdState = SOAL.map(()=>({answered:false, selected:null}));
+  const wrap = document.getElementById('soalWrap');
+  wrap.innerHTML = '';
+  SOAL.forEach((s, i)=>{
+    const card = document.createElement('div');
+    card.className = 'soal-card';
+    card.id = 'soal-'+i;
+    card.innerHTML = '<div class="soal-q">'+(i+1)+'. '+s.q+'</div><div class="opt-row">' +
+      s.opts.map((o,j)=>'<button class="opt-btn" data-i="'+i+'" data-j="'+j+'">'+o+'</button>').join('') +
+      '</div>';
+    wrap.appendChild(card);
+  });
+  wrap.querySelectorAll('.opt-btn').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const i = parseInt(btn.dataset.i), j = parseInt(btn.dataset.j);
+      if(lkpdState[i].answered) return;
+      lkpdState[i].answered = true; lkpdState[i].selected = j;
+      const card = document.getElementById('soal-'+i);
+      const isCorrect = j === SOAL[i].correct;
+      card.classList.add(isCorrect ? 'correct' : 'wrong');
+      card.querySelectorAll('.opt-btn').forEach(b=>{
+        b.disabled = true;
+        const bj = parseInt(b.dataset.j);
+        if(bj === SOAL[i].correct) b.classList.add('right-answer');
+        else if(bj === j) b.classList.add('wrong-answer');
+      });
+      isCorrect ? sfxCorrect() : sfxWrong();
+    });
+  });
+  document.getElementById('scoreBanner').style.display = 'none';
+}
+
+document.getElementById('btnSubmitLkpd').addEventListener('click', async ()=>{
+  const nama = document.getElementById('lkpdNama').value.trim();
+  const kelas = document.getElementById('lkpdKelas').value.trim();
+  if(!nama){ alert('Mohon isi nama peserta didik terlebih dahulu.'); sfxWrong(); return; }
+  if(lkpdState.some(s=>!s.answered)){ alert('Masih ada soal yang belum dijawab.'); sfxWrong(); return; }
+  const benar = lkpdState.filter((s,i)=>s.selected===SOAL[i].correct).length;
+  const skor = Math.round((benar/SOAL.length)*100);
+  document.getElementById('scoreBanner').style.display = 'flex';
+  document.getElementById('scoreNum').textContent = skor;
+  sfxStart();
+  const btn = document.getElementById('btnSubmitLkpd');
+  btn.disabled = true; btn.textContent = 'Mengirim…';
+  await saveHasil(nama, kelas, skor);
+  btn.disabled = false; btn.textContent = 'Kumpulkan Jawaban';
+});
+
+async function saveHasil(nama, kelas, skor){
+  const waktu = new Date().toLocaleString('id-ID');
+  let sentOnline = false;
+  if(apiConfigured()){
+    try{
+      const res = await fetch(CONFIG.API_URL, {
+        method:'POST',
+        headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action:'submit', nama, kelas, skor, waktu })
+      });
+      const json = await res.json();
+      if(json.ok) sentOnline = true;
+    }catch(err){ sentOnline = false; }
+  }
+  if(!sentOnline){
+    // Cadangan lokal (mis. saat offline / API belum dikonfigurasi)
+    let data = [];
+    try{ data = JSON.parse(localStorage.getItem('lkpd_hasil_bentuk_akar')||'[]'); }catch(e){ data=[]; }
+    data.push({ nama, kelas, skor, waktu, offline:true });
+    localStorage.setItem('lkpd_hasil_bentuk_akar', JSON.stringify(data));
+    if(apiConfigured()){
+      alert('Koneksi internet bermasalah. Jawaban disimpan sementara di perangkat ini saja.');
+    }
+  }
+}
+
+async function refreshGuruTable(teacherKey){
+  const body = document.getElementById('guruBody');
+  const noteEl = document.getElementById('guruNote');
+
+  if(apiConfigured()){
+    body.innerHTML = '<tr><td colspan="4" class="empty-note">Memuat data dari server…</td></tr>';
+    try{
+      const url = CONFIG.API_URL + '?action=list&key=' + encodeURIComponent(teacherKey || '');
+      const res = await fetch(url);
+      const json = await res.json();
+      if(!json.ok){
+        body.innerHTML = '<tr><td colspan="4" class="empty-note">Gagal memuat: '+escapeHtml(json.error||'akses ditolak')+'</td></tr>';
+        return false;
+      }
+      renderGuruRows(json.data);
+      if(noteEl) noteEl.textContent = 'Data online — dapat dilihat dari perangkat mana saja.';
+      return true;
+    }catch(err){
+      body.innerHTML = '<tr><td colspan="4" class="empty-note">Gagal terhubung ke server. Periksa koneksi internet.</td></tr>';
+      return false;
+    }
+  } else {
+    let data = [];
+    try{ data = JSON.parse(localStorage.getItem('lkpd_hasil_bentuk_akar')||'[]'); }catch(e){ data=[]; }
+    renderGuruRows(data);
+    if(noteEl) noteEl.textContent = 'Mode lokal — hasil hanya tersimpan di perangkat ini (API belum dikonfigurasi).';
+    return true;
+  }
+}
+
+function renderGuruRows(data){
+  const body = document.getElementById('guruBody');
+  if(!data || data.length===0){
+    body.innerHTML = '<tr><td colspan="4" class="empty-note">Belum ada data hasil LKPD.</td></tr>';
+    return;
+  }
+  body.innerHTML = data.slice().reverse().map(d=>
+    '<tr><td>'+escapeHtml(d.nama)+'</td><td>'+escapeHtml(d.kelas||'-')+'</td><td>'+d.skor+'</td><td>'+escapeHtml(d.waktu)+'</td></tr>'
+  ).join('');
+}
+function escapeHtml(str){ const d=document.createElement('div'); d.textContent=String(str); return d.innerHTML; }
+
+/* ===================== GURU PASSWORD ===================== */
+// Catatan: jika API_URL dikonfigurasi, kata sandi diverifikasi oleh server
+// (Code.gs) — sehingga sungguh-sungguh aman lintas perangkat, bukan sekadar
+// pengecekan di browser. Jika API belum dikonfigurasi, berlaku mode lokal
+// dengan kata sandi CONFIG.TEACHER_KEY_DEFAULT sebagai pembanding sementara.
+let teacherKey = '';
+const pwModal = document.getElementById('pwModal');
+document.getElementById('btnGuru').addEventListener('click', ()=>{
+  sfxClick();
+  document.getElementById('pwInput').value='';
+  document.getElementById('pwErr').textContent='';
+  pwModal.classList.add('show');
+  setTimeout(()=>document.getElementById('pwInput').focus(), 80);
+});
+document.getElementById('pwCancel').addEventListener('click', ()=>{ sfxClick(); pwModal.classList.remove('show'); });
+document.getElementById('pwOk').addEventListener('click', tryPw);
+document.getElementById('pwInput').addEventListener('keydown', (e)=>{ if(e.key==='Enter') tryPw(); });
+
+async function tryPw(){
+  const val = document.getElementById('pwInput').value;
+  const okBtn = document.getElementById('pwOk');
+  okBtn.disabled = true; okBtn.textContent = '…';
+  let granted = false;
+
+  if(apiConfigured()){
+    const ok = await refreshGuruTable(val);
+    granted = ok;
+  } else {
+    granted = (val === CONFIG.TEACHER_KEY_DEFAULT);
+  }
+
+  okBtn.disabled = false; okBtn.textContent = 'Buka';
+
+  if(granted){
+    sfxCorrect();
+    teacherKey = val;
+    pwModal.classList.remove('show');
+    document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('panel-guru').classList.add('active');
+    if(!apiConfigured()) refreshGuruTable();
+  } else {
+    sfxWrong();
+    document.getElementById('pwErr').textContent = 'Kata sandi salah. Coba lagi.';
+  }
+}
+
+document.getElementById('btnRefreshHasil').addEventListener('click', ()=>{
+  sfxClick();
+  refreshGuruTable(teacherKey);
+});
+
+document.getElementById('btnHapusHasil').addEventListener('click', async ()=>{
+  if(!confirm('Hapus semua data hasil LKPD? Tindakan ini tidak dapat dibatalkan.')) return;
+  if(apiConfigured()){
+    try{
+      const res = await fetch(CONFIG.API_URL, {
+        method:'POST',
+        headers:{ 'Content-Type':'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action:'clearAll', key: teacherKey })
+      });
+      const json = await res.json();
+      if(!json.ok){ alert('Gagal menghapus: '+(json.error||'tidak diketahui')); return; }
+    }catch(err){ alert('Gagal terhubung ke server.'); return; }
+  } else {
+    localStorage.removeItem('lkpd_hasil_bentuk_akar');
+  }
+  refreshGuruTable(teacherKey);
+  sfxReset();
+});
+</script>
+</body>
+</html>
